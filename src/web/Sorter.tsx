@@ -22,6 +22,7 @@ import { Modal } from './components/Modal.tsx';
 import { ReadView } from './components/ReadView.tsx';
 import { SettingsForm, settingsOpened } from './components/SettingsForm.tsx';
 import { SwipeCard, type SwipeAction, type SwipeCardHandle } from './components/SwipeCard.tsx';
+import { guideSeen, SwipeGuide } from './components/SwipeGuide.tsx';
 import { useSwipeKeys } from './components/useSwipeKeys.ts';
 import { runsInAppBrowser } from './install-prompt.ts';
 import { problemText, type LabelCounts, type WebGmail } from './gmail-http.ts';
@@ -68,6 +69,8 @@ export function Sorter({
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [reading, setReading] = useState<MailCard | null>(null);
   const [dialog, setDialog] = useState<'settings' | 'install' | null>(null);
+  /** The swipe guide, shown once on each device when the first card arrives, and again from Settings. */
+  const [guide, setGuide] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [counts, setCounts] = useState<Record<string, PileCount>>({});
   /** Each visit starts on the first pile: the choice is not saved. */
@@ -92,6 +95,9 @@ export function Sorter({
   const next = deck.cards[1];
   /** Decisions undone while their sender's other conversations were still being found: those then stay as they are. */
   const undoneEarly = useRef(new Set<number>());
+  /** The first card on a device brings the swipe guide, once. */
+  const [guideDue, setGuideDue] = useState(() => !guideSeen());
+  const showGuide = guide || (guideDue && Boolean(top));
 
   const showToast = useCallback((toast: Omit<Toast, 'id'>) => setToast({ ...toast, id: nextId.current++ }), []);
 
@@ -292,7 +298,7 @@ export function Sorter({
     return () => window.removeEventListener('keydown', onUndoKey);
   }, []);
 
-  useSwipeKeys(card, Boolean(top) && !reading && !dialog, keyDirections);
+  useSwipeKeys(card, Boolean(top) && !reading && !dialog && !showGuide, keyDirections);
 
   const swipeActions: SwipeAction[] = directions.map(direction => {
     const chosen = pile.swipes[direction];
@@ -471,6 +477,17 @@ export function Sorter({
             if (!saveSettings(changed)) showToast({ text: 'The browser did not let nilmail save the settings.', tone: 'error' });
           }}
           onClose={() => setDialog(null)}
+          onGuide={() => setGuide(true)}
+        />
+      )}
+
+      {showGuide && (
+        <SwipeGuide
+          pile={pile}
+          onClose={() => {
+            setGuide(false);
+            setGuideDue(false);
+          }}
         />
       )}
 

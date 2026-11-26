@@ -85,6 +85,8 @@ async function open(
     /** Settings saved before the page opens. */
     settings = undefined as unknown,
     colorScheme = 'light' as 'light' | 'dark',
+    /** Whether the device has seen the swipe guide; most tests start past it. */
+    guideSeen = true,
   } = {},
 ) {
   const context = await browser.newContext({
@@ -95,6 +97,7 @@ async function open(
     hasTouch: Boolean(userAgent),
     ...(userAgent ? { userAgent } : {}),
   });
+  if (guideSeen) await context.addInitScript(() => localStorage.setItem('nilmail.guide.seen', '1'));
   if (settings) {
     // Settings with piles are today's; the others are from before piles, which the app converts.
     const key = 'piles' in (settings as object) ? 'nilmail.settings.v3' : 'nilmail.settings.v2';
@@ -589,11 +592,11 @@ test('each pile has its own swipes in settings, and they stay after a reload', a
   await page.getByRole('button', { name: 'Remove Delete' }).click();
   await addAction(page, 'Archive');
   // The phone's Back steps up: the swipe, the pile, the list of piles, then out of Settings.
-  const title = page.locator('#dialog-title');
+  const title = page.locator('.settings-dialog .dialog-title');
   await page.goBack();
-  await page.waitForFunction(() => document.querySelector('#dialog-title')?.textContent === 'Read');
+  await page.waitForFunction(() => document.querySelector('.settings-dialog .dialog-title')?.textContent === 'Read');
   await page.goBack();
-  await page.waitForFunction(() => document.querySelector('#dialog-title')?.textContent === 'Settings');
+  await page.waitForFunction(() => document.querySelector('.settings-dialog .dialog-title')?.textContent === 'Settings');
   assert.equal(await title.textContent(), 'Settings');
   await page.goBack();
   await page.locator('dialog').waitFor({ state: 'hidden' });
@@ -861,12 +864,12 @@ test("the phone's Back, a close request to the dialog, steps up one level at a t
   await page.getByRole('button', { name: /^Edit Unread/ }).click();
   await openSwipe(page, 'Left');
   await page.locator('dialog.settings-dialog').getByRole('button', { name: 'Add an action' }).click();
-  const title = () => page.locator('#dialog-title').textContent();
+  const title = () => page.locator('.settings-dialog .dialog-title').textContent();
   assert.equal(await title(), 'Add an action');
   // Escape is the same close request as Android's Back; pressed in a row, Chrome lets only the first be stopped.
   for (const expected of ['← Left swipe', 'Unread', 'Settings']) {
     await page.keyboard.press('Escape');
-    await page.waitForFunction(text => document.querySelector('#dialog-title')?.textContent === text, expected);
+    await page.waitForFunction(text => document.querySelector('.settings-dialog .dialog-title')?.textContent === text, expected);
   }
   await page.keyboard.press('Escape');
   await page.locator('dialog.settings-dialog').waitFor({ state: 'detached' });
@@ -1007,6 +1010,40 @@ test('sorting everything ends at inbox zero, and a long inbox keeps loading', as
   await page.screenshot({ path: `${screenshots}inbox-zero.png` });
   await settle(gmail, 21);
   assert.equal(gmail.changes.length, 21);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
+
+test("the swipe guide shows once, with the pile's own swipes, and again from Settings", async () => {
+  const { page, errors } = await open(new FakeGmail(sampleThreads(3)), { guideSeen: false });
+  const guide = page.getByRole('dialog', { name: 'How to sort' });
+  await guide.waitFor();
+  for (const [direction, text] of [
+    ['Right', 'Archive +1'],
+    ['Left', 'Delete'],
+    ['Up', 'Read'],
+    ['Down', 'Mark read'],
+  ]) {
+    await guide.locator('.guide-swipe', { hasText: direction }).getByText(text, { exact: true }).waitFor();
+  }
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${screenshots}swipe-guide.png` });
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await topSubject(page), 'Message number 1', 'arrow keys leave the card alone while the guide shows');
+  await guide.getByRole('button', { name: 'Got it' }).click();
+  await guide.waitFor({ state: 'hidden' });
+
+  await page.reload();
+  await waitForCard(page);
+  await page.waitForTimeout(300);
+  assert.equal(await guide.count(), 0, 'once is enough');
+
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'How to sort' }).click();
+  await guide.waitFor();
+  await guide.getByRole('button', { name: 'Got it' }).click();
+  await guide.waitFor({ state: 'hidden' });
+  await page.locator('dialog.settings-dialog').waitFor();
   assert.deepEqual(errors, []);
   await page.context().close();
 });

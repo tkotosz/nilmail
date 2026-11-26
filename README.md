@@ -29,6 +29,7 @@ It runs in the browser on a computer and installs as an app on Android. It is a 
 - **Unsubscribe** is in the read view's top bar when the sender offers it.
 - **The read view** (swipe up) shows the whole conversation, with Archive, Delete, Mark unread, Skip and, when the sender offers it, Unsubscribe.
 - **Material 3 design**, in light and dark, following the system setting.
+- **A swipe guide** shows what each swipe does, laid out around a card, the first time a device opens nilmail; Settings → How to sort shows it again.
 - **Undo** reverses any of the last 20 actions in Gmail. Use the bar that appears after each action, or Ctrl+Z.
 - **Private by design.** Mail goes straight from Gmail to your device. The server part only renews the sign-in and stores nothing.
 

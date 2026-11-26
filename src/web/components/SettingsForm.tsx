@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { ExternalLink, LogOut } from 'lucide-react';
+import { ExternalLink, Hand, LogOut } from 'lucide-react';
 import { newPile } from '../../core/pile.ts';
 import { restoreSettings } from '../../core/settings.ts';
 import { directions, type GmailLabel, type Pile, type Settings } from '../../core/types.ts';
@@ -58,6 +58,7 @@ export function SettingsForm({
   onChange,
   onClose,
   onSignOut,
+  onGuide,
 }: {
   settings: Settings;
   email: string;
@@ -66,6 +67,8 @@ export function SettingsForm({
   onChange(settings: Settings): void;
   onClose(): void;
   onSignOut(): void;
+  /** Shows the swipe guide over Settings. */
+  onGuide(): void;
 }) {
   const [draft, setDraft] = useState(settings);
   const [place, setPlace] = useState<Place>(null);
@@ -232,6 +235,10 @@ export function SettingsForm({
                 checked={draft.loadImages}
                 onChange={checked => change('loadImages', checked)}
               />
+              <button type="button" className="row" onClick={onGuide}>
+                <Hand size={20} aria-hidden="true" className="row-lead" />
+                <span className="row-title">How to sort</span>
+              </button>
             </Group>
             <Group title="Account">
               <div className="row">

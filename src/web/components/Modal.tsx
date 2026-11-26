@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 /**
  * The events that turn a close request into `onRequest`: the phone's Back and Escape. Chrome sends them to an open modal
@@ -51,6 +51,8 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  // Each dialog names itself by its own heading, also when one opens over another.
+  const titleId = useId();
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     ref.current?.showModal();
@@ -62,7 +64,7 @@ export function Modal({
     <dialog
       ref={ref}
       className={[fullScreen ? 'full-screen' : '', className ?? ''].join(' ').trim() || undefined}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       {...closeRequestHandlers(onBack ?? onClose)}
       onClick={event => {
         if (event.target === ref.current) onClose();
@@ -78,7 +80,7 @@ export function Modal({
             <X size={22} />
           </button>
         )}
-        <h2 id="dialog-title" ref={heading} tabIndex={-1}>
+        <h2 id={titleId} className="dialog-title" ref={heading} tabIndex={-1}>
           {title ?? name}
         </h2>
       </header>
