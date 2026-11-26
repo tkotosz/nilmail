@@ -4,6 +4,7 @@ import type { Action, ActionId, GmailStep, MailCard, Swipe } from './types.ts';
 /** Each action's name in Settings and the read view, and what the message after it says. */
 export const actionLabels: Record<ActionId, { verb: string; done: string }> = {
   markRead: { verb: 'Mark read', done: 'Marked read' },
+  markUnread: { verb: 'Mark unread', done: 'Marked unread' },
   archive: { verb: 'Archive', done: 'Archived' },
   delete: { verb: 'Delete', done: 'Moved to Bin' },
   star: { verb: 'Star', done: 'Starred' },
@@ -66,6 +67,7 @@ export function mainAction(swipe: Swipe): ActionId {
     'star',
     'important',
     'markRead',
+    'markUnread',
     'unsubscribe',
   ];
   const ids = swipe.actions.map(action => action.id);
@@ -92,6 +94,9 @@ export function stepsFor(swipe: Swipe, card: MailCard): GmailStep[] {
       case 'markRead':
       case 'read':
         remove.add('UNREAD');
+        break;
+      case 'markUnread':
+        add.add('UNREAD');
         break;
       case 'archive':
         remove.add('INBOX');

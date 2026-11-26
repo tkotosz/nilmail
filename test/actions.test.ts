@@ -143,6 +143,16 @@ test("Star and Important add Gmail's labels, only when missing, and undo takes t
   assert.equal(actionDone(swipeOf('star', 'archive')), 'Starred and archived');
 });
 
+test('Mark unread puts UNREAD back, and undo takes it off again', () => {
+  const read = card(['INBOX']);
+  const steps = stepsFor(swipeOf('markUnread'), read);
+  assert.deepEqual(steps, [{ op: 'modify', add: ['UNREAD'], remove: [] }]);
+  assert.deepEqual(undoSteps(steps, read), [{ op: 'modify', add: [], remove: ['UNREAD'] }]);
+  assert.deepEqual(stepsFor(swipeOf('markUnread'), card(['INBOX', 'UNREAD'])), [], 'an unread thread stays as it is');
+  assert.equal(actionVerb(swipeOf('markUnread')), 'Mark unread');
+  assert.equal(actionDone(swipeOf('markUnread', 'archive')), 'Marked unread and archived');
+});
+
 test('a card keeps up with its label changes', () => {
   const unread = card(['INBOX', 'UNREAD']);
   assert.deepEqual(applySteps(unread, stepsFor(swipeOf('read'), unread)).labelIds, ['INBOX']);

@@ -6,6 +6,7 @@ export const directions: readonly Direction[] = ['left', 'down', 'up', 'right'];
 /** What the user can do with a conversation. */
 export type ActionId =
   | 'markRead'
+  | 'markUnread'
   | 'archive'
   | 'delete'
   | 'star'
@@ -23,6 +24,7 @@ export type ActionId =
  */
 export const gestureActionIds: readonly ActionId[] = [
   'markRead',
+  'markUnread',
   'archive',
   'delete',
   'star',

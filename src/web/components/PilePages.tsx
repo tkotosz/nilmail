@@ -254,11 +254,18 @@ function PileMain({
 /** Whether two actions are the same: the same kind, and for label actions the same label. */
 const sameAction = (a: Action, b: Action) => a.id === b.id && a.label?.id === b.label?.id;
 
-/** Adds `action` to a swipe: Read and Skip replace its list, and anything added to them replaces them. */
+/** Actions that undo each other, so a swipe keeps only the one added last. */
+const opposites: Partial<Record<ActionId, ActionId>> = { markRead: 'markUnread', markUnread: 'markRead' };
+
+/**
+ * Adds `action` to a swipe: Read and Skip replace its list, anything added to them replaces them, and Mark read and Mark
+ * unread replace each other.
+ */
 function withAction(current: Swipe, action: Action): Swipe {
   if (current.actions.some(item => sameAction(item, action))) return current;
   const alone = standaloneActionIds.includes(action.id);
-  const actions = alone ? [action] : [...current.actions.filter(item => !standaloneActionIds.includes(item.id)), action];
+  const kept = current.actions.filter(item => !standaloneActionIds.includes(item.id) && item.id !== opposites[action.id]);
+  const actions = alone ? [action] : [...kept, action];
   const next = { ...current, actions };
   return { ...next, allFromSender: next.allFromSender && coversSender(next) };
 }
@@ -389,7 +396,7 @@ function AddActionPage({
   return (
     <>
       <Group>
-        {(['markRead', 'archive', 'delete', 'star', 'important'] as const).map(id => (
+        {(['markRead', 'markUnread', 'archive', 'delete', 'star', 'important'] as const).map(id => (
           <ActionChoice key={id} action={id} done={has(id)} onClick={() => add(id)} />
         ))}
         <ActionChoice action="addLabel" next onClick={() => onOpen({ name: 'pickLabel', direction, action: 'addLabel' })} />

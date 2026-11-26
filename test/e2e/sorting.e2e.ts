@@ -298,6 +298,17 @@ test('swiping up opens the conversation, marks it read, and an action there sort
   await settle(gmail, 2);
   assert.deepEqual(gmail.changes[1], { thread: 'thread000', op: 'modify', add: [], remove: ['INBOX'] });
   assert.equal(await topSubject(page), 'Message number 2');
+
+  // Reading marks it read; Mark unread in the top bar puts that back and sorts it out of the deck.
+  await page.keyboard.press('ArrowUp');
+  await view.waitFor();
+  await settle(gmail, 3);
+  await view.getByRole('button', { name: 'Mark unread' }).click();
+  await view.waitFor({ state: 'hidden' });
+  await settle(gmail, 4);
+  assert.deepEqual(gmail.changes[3], { thread: 'thread001', op: 'modify', add: ['UNREAD'], remove: [] });
+  await page.getByText('Marked unread').waitFor();
+  assert.equal(await topSubject(page), 'Message number 3');
   assert.deepEqual(errors, []);
   await page.context().close();
 });

@@ -12,7 +12,7 @@ import { MessageBody } from './MessageBody.tsx';
 import { closeRequestHandlers } from './Modal.tsx';
 
 /** The actions in the read view's top bar, as icons, the way Gmail shows them. */
-const topActions: ActionId[] = ['archive', 'delete', 'skip'];
+const topActions: ActionId[] = ['archive', 'delete', 'markUnread', 'skip'];
 
 function IconAction({ action, label, onClick }: { action: ActionId; label: string; onClick(): void }) {
   const { Icon } = actionUi[action];
