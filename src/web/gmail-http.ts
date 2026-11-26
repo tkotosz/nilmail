@@ -125,7 +125,6 @@ export function httpGmail(session: Session): WebGmail {
   };
 }
 
-/** Opens the conversation in Gmail: the Gmail app on Android when it handles Gmail links, the website otherwise. */
 /** A sentence for the user about a failed Gmail call. */
 export function problemText(error: unknown): string {
   if (error instanceof GmailError && error.status === 0) return 'Gmail could not be reached. Check your connection.';
