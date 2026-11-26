@@ -5,7 +5,17 @@ export const directions: readonly Direction[] = ['left', 'down', 'up', 'right'];
 
 /** What the user can do with a conversation. */
 export type ActionId =
-  'markRead' | 'archive' | 'delete' | 'addLabel' | 'removeLabel' | 'removeAllLabels' | 'read' | 'skip' | 'unsubscribe';
+  | 'markRead'
+  | 'archive'
+  | 'delete'
+  | 'star'
+  | 'important'
+  | 'addLabel'
+  | 'removeLabel'
+  | 'removeAllLabels'
+  | 'read'
+  | 'skip'
+  | 'unsubscribe';
 
 /**
  * The actions a swipe can do, in the order Settings offers them. Unsubscribe is left out: only some conversations offer
@@ -15,6 +25,8 @@ export const gestureActionIds: readonly ActionId[] = [
   'markRead',
   'archive',
   'delete',
+  'star',
+  'important',
   'addLabel',
   'removeLabel',
   'removeAllLabels',

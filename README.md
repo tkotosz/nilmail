@@ -23,6 +23,7 @@ It runs in the browser on a computer and installs as an app on Android. It is a 
 
   The same actions are on the buttons under the card and on the arrow keys.
 - **Label actions** move mail between piles: Add label and Remove label, each with one label and as many as you like, and Remove all labels (only labels you made; Inbox, Starred and the like stay). For example: Remove label *todo* + Add label *done* + Archive.
+- **Star and Important** add Gmail's star or important marker, alone or with other actions, such as Star + Archive.
 - **All from the sender.** A swipe can be set, in its settings, to cover every conversation from the card's sender in the pile (up to 100), with one undo.
 - **Unsubscribe** is in the read view's top bar when the sender offers it.
 - **The read view** (swipe up) shows the whole conversation, with Archive, Delete, Skip and, when the sender offers it, Unsubscribe.

@@ -106,6 +106,7 @@ test('a swipe of several actions is restored; each counts once, Read or Skip sta
     { actions: [{ id: 'markRead' }, addLabel(later), { id: 'archive' }], allFromSender: false, name: '' },
   );
   assert.deepEqual(restore({ actions: [{ id: 'archive' }, { id: 'skip' }] }), swipeOf('skip'));
+  assert.deepEqual(restore({ actions: [{ id: 'star' }, { id: 'important' }] }), swipeOf('star', 'important'));
   assert.deepEqual(restore({ actions: [{ id: 'reply' }] }), defaultSwipes.right, 'a saved Reply swipe falls back');
   assert.deepEqual(restore({ action: 'reply' }), defaultSwipes.right);
   assert.deepEqual(restore({ actions: [] }), defaultSwipes.right, 'a swipe with no action falls back');

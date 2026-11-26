@@ -126,6 +126,23 @@ test("a swipe's icon and color come from its most telling action", () => {
   assert.ok(!coversSender(swipeOf('read')));
 });
 
+test("Star and Important add Gmail's labels, only when missing, and undo takes them off again", () => {
+  const unread = card(['INBOX', 'UNREAD']);
+  const steps = stepsFor(swipeOf('star', 'important', 'archive'), unread);
+  assert.deepEqual(steps, [{ op: 'modify', add: ['STARRED', 'IMPORTANT'], remove: ['INBOX'] }]);
+  assert.deepEqual(undoSteps(steps, unread), [{ op: 'modify', add: ['INBOX'], remove: ['STARRED', 'IMPORTANT'] }]);
+  assert.deepEqual(stepsFor(swipeOf('star'), card(['INBOX', 'STARRED'])), [], 'a starred thread stays as it is');
+  assert.deepEqual(
+    stepsFor(swipeOf('removeAllLabels'), card(['STARRED', 'IMPORTANT', 'Label_1'])),
+    [{ op: 'modify', add: [], remove: ['Label_1'] }],
+    'Remove all labels leaves the star alone',
+  );
+  assert.equal(actionVerb(swipeOf('star', 'archive')), 'Archive +1');
+  assert.equal(actionVerb(swipeOf('important')), 'Important');
+  assert.equal(mainAction(swipeOf('markRead', 'star')), 'star');
+  assert.equal(actionDone(swipeOf('star', 'archive')), 'Starred and archived');
+});
+
 test('a card keeps up with its label changes', () => {
   const unread = card(['INBOX', 'UNREAD']);
   assert.deepEqual(applySteps(unread, stepsFor(swipeOf('read'), unread)).labelIds, ['INBOX']);

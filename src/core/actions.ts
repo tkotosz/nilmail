@@ -6,6 +6,8 @@ export const actionLabels: Record<ActionId, { verb: string; done: string }> = {
   markRead: { verb: 'Mark read', done: 'Marked read' },
   archive: { verb: 'Archive', done: 'Archived' },
   delete: { verb: 'Delete', done: 'Moved to Bin' },
+  star: { verb: 'Star', done: 'Starred' },
+  important: { verb: 'Mark important', done: 'Marked important' },
   addLabel: { verb: 'Add label', done: 'Labeled' },
   removeLabel: { verb: 'Remove label', done: 'Label removed' },
   removeAllLabels: { verb: 'Remove all labels', done: 'Labels removed' },
@@ -19,6 +21,7 @@ function shortName(action: Action): string {
   if (action.id === 'addLabel' && action.label) return action.label.name;
   if (action.id === 'removeLabel' && action.label) return `− ${action.label.name}`;
   if (action.id === 'removeAllLabels') return 'Clear labels';
+  if (action.id === 'important') return 'Important';
   return actionLabels[action.id].verb;
 }
 
@@ -49,9 +52,22 @@ export function actionDone(swipe: Swipe): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : (parts[0] ?? '');
 }
 
-/** The action that best shows what a swipe does, for its icon and color: Delete, then Archive, then the label actions. */
+/**
+ * The action that best shows what a swipe does, for its icon and color: Delete, then Archive, then the label actions,
+ * Star and Important.
+ */
 export function mainAction(swipe: Swipe): ActionId {
-  const order: ActionId[] = ['delete', 'archive', 'addLabel', 'removeLabel', 'removeAllLabels', 'markRead', 'unsubscribe'];
+  const order: ActionId[] = [
+    'delete',
+    'archive',
+    'addLabel',
+    'removeLabel',
+    'removeAllLabels',
+    'star',
+    'important',
+    'markRead',
+    'unsubscribe',
+  ];
   const ids = swipe.actions.map(action => action.id);
   return order.find(id => ids.includes(id)) ?? ids[0] ?? 'skip';
 }
@@ -64,7 +80,7 @@ export const isUnread = (card: MailCard) => card.labelIds.includes('UNREAD');
 /**
  * What a swipe changes in Gmail. Its label changes merge into one step, which adds only labels the thread lacks and removes
  * only labels it has, so undo restores it exactly; a label both added and removed (Remove all labels and Add label) is
- * added. Delete moves it to the Bin after that. Read takes off UNREAD when the read view opens; Skip changes nothing. Unsubscribe marks read and archives: the request to the sender is not a Gmail change. Remove all labels takes
+ * added. Star and Important add Gmail's STARRED and IMPORTANT. Delete moves it to the Bin after that. Read takes off UNREAD when the read view opens; Skip changes nothing. Unsubscribe marks read and archives: the request to the sender is not a Gmail change. Remove all labels takes
  * off only labels the user made, never Gmail's own, such as INBOX, UNREAD or STARRED.
  */
 export function stepsFor(swipe: Swipe, card: MailCard): GmailStep[] {
@@ -86,6 +102,12 @@ export function stepsFor(swipe: Swipe, card: MailCard): GmailStep[] {
         break;
       case 'delete':
         trash = true;
+        break;
+      case 'star':
+        add.add('STARRED');
+        break;
+      case 'important':
+        add.add('IMPORTANT');
         break;
       case 'addLabel':
         if (action.label) add.add(action.label.id);

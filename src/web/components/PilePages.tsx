@@ -389,7 +389,7 @@ function AddActionPage({
   return (
     <>
       <Group>
-        {(['markRead', 'archive', 'delete'] as const).map(id => (
+        {(['markRead', 'archive', 'delete', 'star', 'important'] as const).map(id => (
           <ActionChoice key={id} action={id} done={has(id)} onClick={() => add(id)} />
         ))}
         <ActionChoice action="addLabel" next onClick={() => onOpen({ name: 'pickLabel', direction, action: 'addLabel' })} />
