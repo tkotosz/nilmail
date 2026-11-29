@@ -557,7 +557,7 @@ test('a swipe set to all from the sender sorts every unread conversation from th
     await page.keyboard.press('ArrowDown');
     await page.getByRole('status').filter({ hasText: 'Skipped: 3 conversations' }).waitFor();
   }
-  await page.getByRole('heading', { name: 'Nothing left to sort' }).waitFor();
+  await page.getByRole('heading', { name: 'All sorted' }).waitFor();
   assert.equal(gmail.changes.length, 6, 'skip changes nothing in Gmail');
 
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -705,7 +705,7 @@ test('a swipe adds several labels, new and existing; a pile built on a label rem
   await page.getByRole('status').filter({ hasText: 'Removed todo accounting' }).waitFor();
   await settle(gmail, 2);
   assert.deepEqual(gmail.changes[1], { thread: 'thread000', op: 'modify', add: [], remove: [todo.id] });
-  await page.getByText('Nothing left in Accounting.').waitFor();
+  await page.getByText('You emptied Accounting. Nice work.').waitFor();
   await waitForCount(page, 'Accounting · 0');
 
   await page.keyboard.press('Control+z');
@@ -741,7 +741,7 @@ test('a pile Gmail can only estimate shows its count as a guess; it leaves out a
   await page.keyboard.press('ArrowDown');
   await page.waitForFunction(() => document.querySelector('.swipe-card .mail-card-subject')?.textContent === 'Message number 9');
   await page.keyboard.press('ArrowDown');
-  await page.getByText('Nothing left in Anna.').waitFor();
+  await page.getByText('You emptied Anna. Nice work.').waitFor();
   assert.deepEqual(errors, []);
   await page.context().close();
 });
@@ -1005,7 +1005,7 @@ test('sorting everything ends at inbox zero, and a long inbox keeps loading', as
     );
     await page.keyboard.press(index === 3 ? 'ArrowDown' : 'ArrowRight');
   }
-  await page.getByRole('heading', { name: 'Nothing left to sort' }).waitFor();
+  await page.getByRole('heading', { name: 'All sorted' }).waitFor();
   await page.getByText('One skipped conversation still belongs in Unread.').waitFor();
   await page.screenshot({ path: `${screenshots}inbox-zero.png` });
   await settle(gmail, 21);

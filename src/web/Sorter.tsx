@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState } from 'react';
-import { Inbox, RefreshCw, Settings as SettingsIcon, Share } from 'lucide-react';
+import { CircleCheck, RefreshCw, Settings as SettingsIcon, Share } from 'lucide-react';
 import { actionDone, actionVerb, applySteps, coversSender, mainAction, stepsFor, undoSteps } from '../core/actions.ts';
 import { countFromLabel, pileCount, pileSearch, swipeOf } from '../core/pile.ts';
 import { emptyDeck, findFromSender, loadCards, needsCards, reduceDeck, type Decision } from '../core/deck.ts';
@@ -394,11 +394,9 @@ export function Sorter({
             </button>
           </div>
         ) : (
-          <div className="deck-message inbox-zero">
-            <span className="empty-icon" aria-hidden="true">
-              <Inbox size={36} />
-            </span>
-            <h2>Nothing left to sort</h2>
+          <div className="deck-message pile-empty">
+            <CircleCheck className="empty-icon" size={56} strokeWidth={1.5} aria-hidden="true" />
+            <h2>All sorted</h2>
             {count && !count.estimate && count.value > 0 ? (
               <p>
                 {count.value === 1
@@ -406,12 +404,10 @@ export function Sorter({
                   : `${numbers.format(count.value)} skipped conversations still belong`}{' '}
                 in {pile.name}.
               </p>
-            ) : pile.id === 'unread' ? (
-              <p>Inbox zero. Well done.</p>
             ) : (
-              <p>Nothing left in {pile.name}.</p>
+              <p>You emptied {pile.name}. Nice work.</p>
             )}
-            <button type="button" className="button secondary" onClick={reload}>
+            <button type="button" className="button text" onClick={reload}>
               <RefreshCw size={18} aria-hidden="true" /> Check again
             </button>
           </div>

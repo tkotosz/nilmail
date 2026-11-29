@@ -740,16 +740,11 @@ svg {
   font-size: 1rem;
   line-height: 1.5rem;
 }
+/* A quiet check, not a colored tile: in the dark theme, the brand's red container read as an error. */
 .empty-icon {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  border-radius: var(--shape-xl);
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  color: var(--md-on-surface-variant);
 }
-.inbox-zero h2 {
+.pile-empty h2 {
   /* M3 headline-small. */
   color: var(--md-on-surface);
   font-size: 1.5rem;
