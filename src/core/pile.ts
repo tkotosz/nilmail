@@ -131,6 +131,14 @@ export const unreadPile: Pile = {
   swipes: swipes('markRead'),
 };
 
+/** Read inbox mail: right archives, left deletes, up reads, and down skips. */
+export const readPile: Pile = {
+  id: 'read',
+  name: 'Read',
+  filters: { ...emptyFilters, read: 'read', where: 'inbox' },
+  swipes: { right: swipeOf('archive'), left: swipeOf('delete'), up: swipeOf('read'), down: swipeOf('skip') },
+};
+
 /**
  * The swipes of a new pile: all of them skip, changing nothing in Gmail until the user sets them up. A saved swipe that
  * cannot be restored falls back to these too.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { defaultSwipes, emptyFilters, newPile, swipeOf, unreadPile } from '../src/core/pile.ts';
+import { defaultSwipes, emptyFilters, newPile, readPile, swipeOf, unreadPile } from '../src/core/pile.ts';
 import { defaultSettings, restoreSettings, withCurrentLabels } from '../src/core/settings.ts';
 
 const later = { id: 'Label_1', name: 'Later' };
@@ -8,16 +8,19 @@ const bills = { id: 'Label_2', name: 'Bills' };
 const addLabel = (label: typeof later) => ({ id: 'addLabel' as const, label });
 const removeLabel = (label: typeof later) => ({ id: 'removeLabel' as const, label });
 
-test('missing or broken settings fall back to the Unread pile, the only default', () => {
+test('missing or broken settings fall back to the default piles, Unread and Read', () => {
   assert.deepEqual(restoreSettings(null), defaultSettings);
   assert.deepEqual(restoreSettings('nonsense'), defaultSettings);
   assert.deepEqual(restoreSettings({ piles: [{ name: 'No id' }, { id: 'x', name: '  ' }] }).piles, defaultSettings.piles);
   assert.deepEqual(
     defaultSettings.piles.map(pile => pile.name),
-    ['Unread'],
+    ['Unread', 'Read'],
   );
   assert.deepEqual(unreadPile.swipes.right, swipeOf('markRead', 'archive'), 'right marks read and archives');
   assert.deepEqual(unreadPile.swipes.down, swipeOf('markRead'));
+  assert.deepEqual(readPile.filters, { ...emptyFilters, read: 'read', where: 'inbox' }, 'Read is read inbox mail');
+  assert.deepEqual(readPile.swipes.right, swipeOf('archive'), 'read mail needs no marking read');
+  assert.deepEqual(readPile.swipes.down, swipeOf('skip'));
   for (const direction of ['right', 'left', 'up', 'down'] as const) {
     assert.deepEqual(newPile('p1', 'Later').swipes[direction], swipeOf('skip'), 'a new pile changes nothing until set up');
   }

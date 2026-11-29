@@ -8,7 +8,7 @@ It runs in the browser on a computer and installs as an app on Android. It is a 
 
 - **Piles.** A pile is a set of filters with its own swipes; tabs under the header switch between them, and the app opens on the first.
   - Filters: unread, read or either; in the inbox, archived or anywhere; labels it has; labels it doesn't have; and, under More filters, category, older than, from, has an attachment and has none of your labels. Any Gmail search covers the rest.
-  - Unread (unread inbox mail) is the one pile at the start. It can be edited, reordered or deleted like any other; add a Read pile (read inbox mail) or any other you need.
+  - Unread (unread inbox mail) and Read (read inbox mail) are the piles at the start. They can be edited, reordered or deleted like any other; add any other you need.
   - A pile loads a few conversations at a time, however much mail matches.
   - Each card shows the latest message: sender, subject, date and Gmail's preview text.
   - Each tab shows its pile's count: exact where Gmail keeps one (the inbox, or a pile on a single label), otherwise Gmail's estimate, shown as `~120`.
@@ -19,7 +19,7 @@ It runs in the browser on a computer and installs as an app on Android. It is a 
   - up: Read (opens the whole conversation)
   - down: Mark read
 
-  Piles you add start with every swipe set to Skip, so they change nothing until you set them up.
+  Read's are the same, except that right only archives and down skips. Piles you add start with every swipe set to Skip, so they change nothing until you set them up.
 
   The same actions are on the buttons under the card and on the arrow keys.
 - **Label actions** move mail between piles: Add label and Remove label, each with one label and as many as you like, and Remove all labels (only labels you made; Inbox, Starred and the like stay). For example: Remove label *todo* + Add label *done* + Archive.

@@ -809,7 +809,7 @@ test('the dark theme covers the deck, the read view, settings and sign-in', asyn
   await page.screenshot({ path: `${screenshots}dark-settings-list.png` });
   await page.getByRole('button', { name: 'Close' }).click();
   await page.locator('dialog').first().waitFor({ state: 'hidden' });
-  assert.deepEqual(await tabLabels(page), ['Unread · 3'], 'the deleted pile is gone, saved without a Save button');
+  assert.deepEqual(await tabLabels(page), ['Unread · 3', 'Read · 1'], 'the deleted pile is gone, saved without a Save button');
   assert.deepEqual(errors, []);
   await page.context().close();
 

@@ -1,5 +1,5 @@
 import { coversSender } from './actions.ts';
-import { categoryNames, defaultSwipes, emptyFilters, swipeOf, unreadPile } from './pile.ts';
+import { categoryNames, defaultSwipes, emptyFilters, readPile, swipeOf, unreadPile } from './pile.ts';
 import {
   directions,
   gestureActionIds,
@@ -18,7 +18,7 @@ import {
 const oldDefaultQuery = 'in:inbox is:unread';
 
 export const defaultSettings: Settings = {
-  piles: [unreadPile],
+  piles: [unreadPile, readPile],
   loadImages: true,
 };
 
@@ -160,7 +160,7 @@ function oldSwipes(saved: unknown, fallback: Record<Direction, Swipe>, archiveMa
 
 /**
  * Settings from before piles: the Unread deck becomes the one pile, with its swipes and search. The Read deck is left
- * out, as it is not a default pile; the user can add it.
+ * out: those settings saved no Read pile of their own, and the user can add it.
  */
 function fromDecks(input: Record<string, unknown>, archiveMarksRead: boolean): Pile[] {
   const swipes = asRecord(input.swipes);
@@ -172,7 +172,7 @@ function fromDecks(input: Record<string, unknown>, archiveMarksRead: boolean): P
 
 /**
  * Turns saved settings, possibly from an older version or edited by hand, into valid settings. Settings from before piles
- * become the Unread pile. Without a valid pile, the default pile comes back.
+ * become the Unread pile. Without a valid pile, the default piles come back.
  */
 export function restoreSettings(saved: unknown): Settings {
   const input = asRecord(saved);
@@ -180,7 +180,9 @@ export function restoreSettings(saved: unknown): Settings {
   const archiveMarksRead = input.archiveMarksRead !== false;
   const restored = Array.isArray(input.piles)
     ? input.piles.map(pile => restorePile(pile, archiveMarksRead)).filter(pile => pile !== null)
-    : fromDecks(input, archiveMarksRead);
+    : 'swipes' in input || 'query' in input
+      ? fromDecks(input, archiveMarksRead)
+      : [];
   const piles = restored.filter((pile, index) => restored.findIndex(other => other.id === pile.id) === index);
   return {
     piles: piles.length ? piles : defaultSettings.piles,
