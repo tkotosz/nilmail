@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
-import { watchInstallPrompt } from './install-prompt.ts';
+import { watchInstallPrompt } from '@tkotosz/deck-kit';
 import './styles.css';
 
 watchInstallPrompt();

@@ -1,3 +1,4 @@
+import { swipeNameLimit } from '@tkotosz/deck-kit/model';
 import { coversSender } from './actions.ts';
 import { categoryNames, defaultSwipes, emptyFilters, readPile, swipeOf, unreadPile } from './pile.ts';
 import {
@@ -40,9 +41,6 @@ function restoreLabels(saved: unknown): GmailLabel[] {
   }
   return labels;
 }
-
-/** How long a swipe's name can be; its button has room for about two short lines. */
-export const swipeNameLimit = 30;
 
 /** One saved action, or null when it cannot work: Add label and Remove label need their label. */
 function restoreAction(saved: unknown): Action | null {

@@ -13,7 +13,7 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react';
-import type { ActionId, Direction } from '../core/types.ts';
+import type { ActionId } from '../core/types.ts';
 
 /** How an action looks: its icon, and the tone that colors its buttons and swipe label. */
 export const actionUi: Record<ActionId, { Icon: LucideIcon; tone: string }> = {
@@ -29,14 +29,4 @@ export const actionUi: Record<ActionId, { Icon: LucideIcon; tone: string }> = {
   removeLabel: { Icon: TagX, tone: 'plum' },
   removeAllLabels: { Icon: Tags, tone: 'plum' },
   unsubscribe: { Icon: BellOff, tone: 'orange' },
-};
-
-export const directionNames: Record<Direction, string> = { left: 'Left', right: 'Right', up: 'Up', down: 'Down' };
-export const directionArrows: Record<Direction, string> = { left: '←', right: '→', up: '↑', down: '↓' };
-
-export const keyDirections: Record<string, Direction> = {
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  ArrowUp: 'up',
-  ArrowDown: 'down',
 };

@@ -1,8 +1,5 @@
-/** A swipe direction; each one is mapped to an action in the settings. */
-export type Direction = 'left' | 'right' | 'up' | 'down';
-
-export const directions: readonly Direction[] = ['left', 'down', 'up', 'right'];
-
+import type { Pile as DeckPile, Swipe as DeckSwipe } from '@tkotosz/deck-kit/model';
+export { directions, type Direction } from '@tkotosz/deck-kit/model';
 /** What the user can do with a conversation. */
 export type ActionId =
   | 'markRead'
@@ -83,13 +80,9 @@ export interface Action {
 }
 
 /** What one swipe does: one or more actions, applied together and undone together. */
-export interface Swipe {
-  /** Either one action from `standaloneActionIds`, or any number of the others. */
-  actions: Action[];
+export interface Swipe extends DeckSwipe<Action> {
   /** The actions also cover the sender's other conversations in the pile, with one undo. */
   allFromSender: boolean;
-  /** The user's name for the swipe, shown on its button and while dragging; '' to name it after its actions. */
-  name: string;
 }
 
 /** Which conversations a pile holds; every filter set must match. */
@@ -114,13 +107,7 @@ export interface PileFilters {
 }
 
 /** A saved set of filters with its own swipes; each has a tab under the header. */
-export interface Pile {
-  id: string;
-  name: string;
-  filters: PileFilters;
-  swipes: Record<Direction, Swipe>;
-}
-
+export type Pile = DeckPile<Swipe, PileFilters>;
 export interface Settings {
   /** In the tabs' order; the app opens on the first. There is always at least one. */
   piles: Pile[];
