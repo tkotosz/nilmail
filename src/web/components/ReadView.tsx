@@ -9,7 +9,7 @@ import type { WebGmail } from '../gmail-http.ts';
 import { problemText } from '../gmail-http.ts';
 import { Avatar } from './MailCardView.tsx';
 import { MessageBody } from './MessageBody.tsx';
-import { closeRequestHandlers } from './Modal.tsx';
+import { closeRequestHandlers } from '@tkotosz/deck-kit';
 
 /** The actions in the read view's top bar, as icons, the way Gmail shows them. */
 const topActions: ActionId[] = ['archive', 'delete', 'markUnread', 'skip'];

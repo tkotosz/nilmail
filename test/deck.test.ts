@@ -1,17 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  emptyDeck,
-  findFromSender,
-  historyLimit,
-  loadCards,
-  needsCards,
-  reduceDeck,
-  type DeckEvent,
-  type DeckState,
-} from '../src/core/deck.ts';
+import { findFromSender, loadCards } from '../src/core/deck.ts';
+import { createDeck, historyLimit, type DeckEvent as Event, type DeckState as State } from '@tkotosz/deck-kit/deck';
 import { applyChanges, type Gmail, type GmailThread } from '../src/core/gmail.ts';
-import type { ActionId, GmailSearch, MailCard } from '../src/core/types.ts';
+import type { ActionId, GmailSearch, GmailStep, MailCard } from '../src/core/types.ts';
+
+type DeckEvent = Event<MailCard, GmailStep>;
+type DeckState = State<MailCard, GmailStep>;
+const { emptyDeck, reduceDeck, needsCards } = createDeck<MailCard, GmailStep>(card => card.threadId);
+
+test('a provider can use a slug for identity, even with repeated results in one batch', () => {
+  const { emptyDeck, reduceDeck } = createDeck<{ slug: string }, boolean>(story => story.slug);
+  const story = { slug: 'science' };
+  const loaded = reduceDeck(emptyDeck, { type: 'loaded', cards: [story, { ...story }], more: false });
+  assert.deepEqual(loaded.cards, [story]);
+  const decided = reduceDeck(loaded, {
+    type: 'decided',
+    decision: { id: 1, action: 'bookmark', changes: [{ card: story, undo: [false] }] },
+  });
+  assert.deepEqual(decided.cards, []);
+  assert.deepEqual(decided.history[0].changes[0].undo, [false]);
+  assert.deepEqual(reduceDeck(decided, { type: 'undone', id: 1 }).cards, [story]);
+});
 
 const card = (threadId: string, labelIds = ['INBOX', 'UNREAD']): MailCard => ({
   threadId,
@@ -82,7 +92,7 @@ test('a decision leaves the deck, and undo or a failure in Gmail puts it back on
     ['b', 'a', 'c'],
   );
   assert.equal(undone.history.length, 0);
-  assert.deepEqual(reduceDeck(state, { type: 'decisionFailed', id: 1, threadIds: ['b'] }).cards, undone.cards);
+  assert.deepEqual(reduceDeck(state, { type: 'decisionFailed', id: 1, cardIds: ['b'] }).cards, undone.cards);
   assert.equal(reduceDeck(undone, { type: 'undone', id: 1 }), undone, 'an unknown decision changes nothing');
 
   const failedUndo = reduceDeck(undone, { type: 'undoFailed', decision: state.history[0] });
@@ -107,13 +117,13 @@ test('a decision over all from a sender takes every card out, keeps unseen threa
 test('when Gmail refuses some threads of a decision, only those come back, and undo covers the rest', () => {
   let state = loaded(emptyDeck, ['a', 'b', 'c']);
   state = reduceDeck(state, decided(1, [card('a'), card('b'), card('x')]));
-  state = reduceDeck(state, { type: 'decisionFailed', id: 1, threadIds: ['b'] });
+  state = reduceDeck(state, { type: 'decisionFailed', id: 1, cardIds: ['b'] });
   assert.deepEqual(ids(state), ['b', 'c']);
   assert.deepEqual(
     state.history[0]!.changes.map(change => change.card.threadId),
     ['a', 'x'],
   );
-  assert.deepEqual(reduceDeck(state, { type: 'decisionFailed', id: 1, threadIds: ['a', 'x'] }).history, []);
+  assert.deepEqual(reduceDeck(state, { type: 'decisionFailed', id: 1, cardIds: ['a', 'x'] }).history, []);
 
   const decision = state.history[0]!;
   state = reduceDeck(state, { type: 'undone', id: 1 });

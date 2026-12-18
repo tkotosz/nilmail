@@ -14,7 +14,7 @@ export function Avatar({ name, address }: { name: string; address: string }) {
 
 export function MailCardView({ card }: { card: MailCard }) {
   return (
-    <article className="mail-card" aria-label={`${card.from.name}: ${card.subject}`}>
+    <article className="deck-card mail-card" aria-label={`${card.from.name}: ${card.subject}`}>
       <header className="mail-card-sender">
         <Avatar name={card.from.name} address={card.from.address} />
         <div className="sender-text">
