@@ -15,7 +15,7 @@
     "icons": "node scripts/make-icons.ts"
   },
   "dependencies": {
-    "@tkotosz/deck-kit": "0.1.0",
+    "@tkotosz/deck-kit": "0.1.1",
     "lucide-react": "1.95.0",
     "motion": "15.0.3",
     "react": "19.3.1",
